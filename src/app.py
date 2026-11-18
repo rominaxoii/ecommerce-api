@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from src.api.endpoints.v1 import users
+from src.api.endpoints.v1 import auth, users
 from src.exceptions import AppError
 
 app = FastAPI(title="E-commerce API")
@@ -17,4 +17,5 @@ def handle_app_error(request: Request, error: AppError) -> JSONResponse:
     )
 
 
-app.include_router(users.router, prefix="/v1")
+for router in (auth.router, users.router):
+    app.include_router(router, prefix="/v1")

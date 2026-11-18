@@ -22,3 +22,20 @@ def create_user(
             (first_name, last_name, username, phone, password_hash),
         )
         return cursor.fetchone()
+
+def get_user_by_id(connection: Connection, user_id: int) -> dict | None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"SELECT {_USER_COLUMNS} FROM users WHERE id = %s",
+            (user_id,),
+        )
+        return cursor.fetchone()
+
+
+def get_login_data_by_username(connection: Connection, username: str) -> dict | None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT id, password_hash FROM users WHERE username = %s",
+            (username,),
+        )
+        return cursor.fetchone()
