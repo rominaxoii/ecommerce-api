@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Response, status
 
-from src.api.dependencies import CurrentUser, DbConnection
+from src.api.dependencies import CurrentUser, DbConnection, Pagination
+from src.schemas.products import ProductCreate, ProductPublic
 from src.schemas.vendors import VendorCreate, VendorPublic
+from src.services import products as products_service
 from src.services import vendors as vendors_service
 
 router = APIRouter(prefix="/vendors", tags=["vendors"])
@@ -22,3 +24,28 @@ def create_vendor(
 @router.get("/{vendor_id}", response_model=VendorPublic)
 def get_vendor(vendor_id: int, connection: DbConnection):
     return vendors_service.get_vendor(connection, vendor_id)
+
+@router.get("/{vendor_id}/products", response_model=list[ProductPublic])
+def list_vendor_products(
+    vendor_id: int, connection: DbConnection, pagination: Pagination
+):
+    return products_service.list_vendor_products(
+        connection, vendor_id, limit=pagination.limit, offset=pagination.offset
+    )
+
+
+@router.post(
+    "/{vendor_id}/products",
+    response_model=ProductPublic,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_product(
+    vendor_id: int,
+    data: ProductCreate,
+    connection: DbConnection,
+    current_user: CurrentUser,
+    response: Response,
+):
+    product = products_service.create_product(connection, current_user, vendor_id, data)
+    response.headers["Location"] = f"/v1/products/{product['id']}"
+    return product

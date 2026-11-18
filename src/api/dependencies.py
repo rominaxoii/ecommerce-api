@@ -1,6 +1,7 @@
 from typing import Annotated
+from dataclasses import dataclass
 
-from fastapi import Depends
+from fastapi import Depends, Query
 from fastapi.security import OAuth2PasswordBearer
 from psycopg import Connection
 
@@ -19,3 +20,18 @@ def get_current_user(
 
 
 CurrentUser = Annotated[dict, Depends(get_current_user)]
+
+@dataclass(frozen=True)
+class PageParams:
+    limit: int
+    offset: int
+
+
+def get_page_params(
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> PageParams:
+    return PageParams(limit=page_size, offset=(page - 1) * page_size)
+
+
+Pagination = Annotated[PageParams, Depends(get_page_params)]
