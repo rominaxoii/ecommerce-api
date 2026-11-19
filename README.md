@@ -25,7 +25,7 @@
 
 ## پیش‌نیازها
 
-- Python نسخه‌ی 3.10 یا بالاتر
+- Python نسخه‌ی 3.11 یا بالاتر
 - [uv](https://docs.astral.sh/uv/)
 - [PostgreSQL](https://www.postgresql.org/download/)
 
