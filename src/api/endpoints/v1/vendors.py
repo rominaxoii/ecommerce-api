@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response, status
 
 from src.api.dependencies import CurrentUser, DbConnection, Pagination
-from src.schemas.products import ProductCreate, ProductPublic
+from src.schemas.products import ProductCreate, ProductPublic, ProductPage
 from src.schemas.vendors import VendorCreate, VendorPublic
 from src.services import products as products_service
 from src.services import vendors as vendors_service
@@ -25,12 +25,16 @@ def create_vendor(
 def get_vendor(vendor_id: int, connection: DbConnection):
     return vendors_service.get_vendor(connection, vendor_id)
 
-@router.get("/{vendor_id}/products", response_model=list[ProductPublic])
+
+@router.get("/{vendor_id}/products", response_model=ProductPage)
 def list_vendor_products(
     vendor_id: int, connection: DbConnection, pagination: Pagination
 ):
     return products_service.list_vendor_products(
-        connection, vendor_id, limit=pagination.limit, offset=pagination.offset
+        connection,
+        vendor_id,
+        limit=pagination.limit,
+        cursor=pagination.cursor,
     )
 
 

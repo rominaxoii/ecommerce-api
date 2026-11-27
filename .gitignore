@@ -5,3 +5,5 @@ __pycache__/
 
 # Tool-generated files
 .brud/
+
+loadtests/report_*.html

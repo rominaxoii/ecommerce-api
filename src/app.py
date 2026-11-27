@@ -1,10 +1,24 @@
+from contextlib import asynccontextmanager
+import anyio.to_thread
+
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from src.api.endpoints.v1 import auth, products, users, vendors
+from src.connections.postgresql import close_pool, open_pool
 from src.exceptions import AppError
 
-app = FastAPI(title="E-commerce API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    anyio.to_thread.current_default_thread_limiter().total_tokens = 200
+    open_pool()
+    yield
+    close_pool()
+
+
+app = FastAPI(title="E-commerce API", lifespan=lifespan)
 
 
 @app.exception_handler(AppError)

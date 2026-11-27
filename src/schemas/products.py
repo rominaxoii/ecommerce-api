@@ -22,3 +22,14 @@ class ProductPublic(BaseModel):
     discount_percent: int
     created_at: datetime
     vendor: VendorSummary
+
+class ProductSummary(BaseModel):
+    id: int
+    name: str
+    price: int
+    discount_percent: int
+    vendor: VendorSummary
+
+class ProductPage(BaseModel):
+    items: list[ProductSummary]
+    next_cursor: str | None

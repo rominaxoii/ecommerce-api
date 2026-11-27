@@ -1,8 +1,15 @@
 from psycopg import Connection
+from src.utils.pagination import Cursor
 
 _PRODUCT_SELECT = """
     SELECT p.id, p.name, p.description, p.price, p.stock,
            p.discount_percent, p.created_at,
+           v.id AS vendor_id, v.name AS vendor_name
+    FROM products p
+    JOIN vendors v ON v.id = p.vendor_id
+"""
+_SUMMARY_SELECT = """
+    SELECT p.id, p.name, p.price, p.discount_percent, p.created_at,
            v.id AS vendor_id, v.name AS vendor_name
     FROM products p
     JOIN vendors v ON v.id = p.vendor_id
@@ -53,31 +60,31 @@ def get_product_by_id(connection: Connection, product_id: int) -> dict | None:
     return _to_product(row) if row else None
 
 
-def list_products(connection: Connection, *, limit: int, offset: int) -> list[dict]:
-    with connection.cursor() as cursor:
-        cursor.execute(
-            f"""
-            {_PRODUCT_SELECT}
-            WHERE {_VISIBLE}
-            ORDER BY p.created_at DESC, p.id DESC
-            LIMIT %s OFFSET %s
-            """,
-            (limit, offset),
-        )
-        return [_to_product(row) for row in cursor.fetchall()]
-
-
-def list_products_by_vendor(
-    connection: Connection, vendor_id: int, *, limit: int, offset: int
+def list_products(
+    connection: Connection,
+    *,
+    limit: int,
+    after: Cursor | None = None,
+    vendor_id: int | None = None,
 ) -> list[dict]:
+    conditions = [_VISIBLE]
+    params: list = []
+    if vendor_id is not None:
+        conditions.append("p.vendor_id = %s")
+        params.append(vendor_id)
+    if after is not None:
+        conditions.append("(p.created_at, p.id) < (%s, %s)")
+        params.extend([after.created_at, after.id])
+    params.append(limit)
+
     with connection.cursor() as cursor:
         cursor.execute(
             f"""
-            {_PRODUCT_SELECT}
-            WHERE p.vendor_id = %s AND {_VISIBLE}
+            {_SUMMARY_SELECT}
+            WHERE {" AND ".join(conditions)}
             ORDER BY p.created_at DESC, p.id DESC
-            LIMIT %s OFFSET %s
+            LIMIT %s
             """,
-            (vendor_id, limit, offset),
+            params,
         )
         return [_to_product(row) for row in cursor.fetchall()]

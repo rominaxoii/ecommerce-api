@@ -11,23 +11,28 @@ class Browser(HttpUser):
     wait_time = between(1, 3)
 
     def on_start(self):
+        self.cursor = None
         self.product_ids = []
         self.vendor_ids = []
         response = self.client.get(
             "/v1/products", params={"page_size": 100}, name="/v1/products (setup)"
         )
         if response.ok:
-            products = response.json()
+            products = response.json()["items"]
             self.product_ids = [p["id"] for p in products]
             self.vendor_ids = list({p["vendor"]["id"] for p in products})
 
     @task(5)
     def list_products(self):
-        self.client.get(
-            "/v1/products",
-            params={"page": random.randint(1, 50), "page_size": 20},
-            name="/v1/products",
-        )
+        # Scroll forward through the list; sometimes go back to the start.
+        if random.random() < 0.1:
+            self.cursor = None
+        params = {"page_size": 20}
+        if self.cursor:
+            params["cursor"] = self.cursor
+        response = self.client.get("/v1/products", params=params, name="/v1/products")
+        if response.ok:
+            self.cursor = response.json()["next_cursor"]
 
     @task(3)
     def view_product(self):

@@ -22,16 +22,16 @@ def get_current_user(
 CurrentUser = Annotated[dict, Depends(get_current_user)]
 
 @dataclass(frozen=True)
-class PageParams:
+class CursorParams:
     limit: int
-    offset: int
+    cursor: str | None
 
 
-def get_page_params(
-    page: Annotated[int, Query(ge=1)] = 1,
+def get_cursor_params(
+    cursor: Annotated[str | None, Query()] = None,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> PageParams:
-    return PageParams(limit=page_size, offset=(page - 1) * page_size)
+) -> CursorParams:
+    return CursorParams(limit=page_size, cursor=cursor)
 
 
-Pagination = Annotated[PageParams, Depends(get_page_params)]
+Pagination = Annotated[CursorParams, Depends(get_cursor_params)]
