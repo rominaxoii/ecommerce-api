@@ -5,7 +5,7 @@ import anyio.to_thread
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from src.api.endpoints.v1 import auth, products, users, vendors
+from src.api.endpoints.v1 import auth, orders, products, users, vendors
 from src.connections.postgresql import close_pool, open_pool
 from src.exceptions import AppError
 
@@ -31,5 +31,5 @@ def handle_app_error(request: Request, error: AppError) -> JSONResponse:
     )
 
 
-for router in (auth.router, users.router, vendors.router, products.router):
+for router in (auth.router, users.router, vendors.router, products.router, orders.router):
     app.include_router(router, prefix="/v1")
