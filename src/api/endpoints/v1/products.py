@@ -9,7 +9,6 @@ router = APIRouter(prefix="/products", tags=["products"])
 
 
 @router.get("", response_model=ProductPage)
-@router.get("", response_model=ProductPage)
 def list_products(
     connection: DbConnection,
     pagination: Pagination,

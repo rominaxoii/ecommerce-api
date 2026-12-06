@@ -3,15 +3,19 @@ from psycopg import Connection
 from src.exceptions import UnauthorizedError
 from src.repositories import users as users_repository
 from src.utils.security import (
+    DUMMY_HASH,
     create_access_token,
     decode_access_token,
     verify_password,
 )
 
 
-def login(connection: Connection, username: str, password: str) -> str:
+def login(connection, username, password):
     login_data = users_repository.get_login_data_by_username(connection, username)
-    if login_data is None or not verify_password(password, login_data["password_hash"]):
+    if login_data is None:
+        verify_password(password, DUMMY_HASH)  # same cost as a real check
+        raise UnauthorizedError("Incorrect username or password")
+    if not verify_password(password, login_data["password_hash"]):
         raise UnauthorizedError("Incorrect username or password")
     return create_access_token(login_data["id"])
 

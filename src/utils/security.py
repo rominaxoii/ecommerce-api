@@ -8,6 +8,8 @@ from src.config import settings
 _password_hash = PasswordHash.recommended()
 
 
+DUMMY_HASH = _password_hash.hash("timing-equalizer-not-a-real-password")
+
 def hash_password(password: str) -> str:
     return _password_hash.hash(password)
 

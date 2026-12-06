@@ -8,6 +8,7 @@ from src.config import settings
 
 pool = ConnectionPool(
     settings.database_url,
+    timeout=settings.db_pool_timeout,
     min_size=settings.db_pool_min_size,
     max_size=settings.db_pool_max_size,
     kwargs={"row_factory": dict_row},

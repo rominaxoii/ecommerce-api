@@ -35,7 +35,7 @@ def get_user_by_id(connection: Connection, user_id: int) -> dict | None:
 def get_login_data_by_username(connection: Connection, username: str) -> dict | None:
     with connection.cursor() as cursor:
         cursor.execute(
-            "SELECT id, password_hash FROM users WHERE username = %s",
+            "SELECT id, password_hash FROM users WHERE lower(username) = lower(%s)",
             (username,),
         )
         return cursor.fetchone()

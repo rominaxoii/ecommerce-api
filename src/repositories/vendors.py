@@ -1,23 +1,17 @@
 from psycopg import Connection
 
-_VENDOR_COLUMNS = "id, user_id, name, description, is_active, created_at"
+_VENDOR_COLUMNS = "id, user_id, name, description, city, is_active, created_at"
 
 
-def create_vendor(
-    connection: Connection,
-    *,
-    user_id: int,
-    name: str,
-    description: str | None,
-) -> dict:
+def create_vendor(connection, *, user_id, name, description, city):
     with connection.cursor() as cursor:
         cursor.execute(
             f"""
-            INSERT INTO vendors (user_id, name, description)
-            VALUES (%s, %s, %s)
+            INSERT INTO vendors (user_id, name, description, city)
+            VALUES (%s, %s, %s, %s)
             RETURNING {_VENDOR_COLUMNS}
             """,
-            (user_id, name, description),
+            (user_id, name, description, city),
         )
         return cursor.fetchone()
 
