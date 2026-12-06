@@ -13,6 +13,7 @@ def create_vendor(connection: Connection, user: dict, data: VendorCreate) -> dic
             user_id=user["id"],
             name=data.name,
             description=data.description,
+            city=data.city,
         )
         connection.commit()
     except UniqueViolation as error:
