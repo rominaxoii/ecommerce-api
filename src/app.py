@@ -1,10 +1,10 @@
 from contextlib import asynccontextmanager
 
+from psycopg import DataError
 import anyio.to_thread
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from src.api.endpoints.v1 import auth, orders, products, users, vendors
@@ -38,9 +38,17 @@ def handle_app_error(request: Request, error: AppError) -> JSONResponse:
 def handle_pool_timeout(request: Request, error: PoolTimeout) -> JSONResponse:
     return JSONResponse(status_code=503, content={"detail": "Server is busy, try again"})
 
+@app.exception_handler(DataError)
+def handle_data_error(request: Request, error: DataError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": "Invalid input"})
 
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
+@app.exception_handler(RateLimitExceeded)
+def handle_rate_limit(request: Request, error: RateLimitExceeded) -> JSONResponse:
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many requests, try again later"},
+        headers={"Retry-After": "60"},
+    )
 for router in (auth.router, users.router, vendors.router, products.router, orders.router):
     app.include_router(router, prefix="/v1")

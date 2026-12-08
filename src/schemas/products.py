@@ -7,9 +7,9 @@ from src.schemas.vendors import VendorSummary
 
 class ProductCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
-    description: str | None = None
-    price: int = Field(ge=0)
-    stock: int = Field(default=0, ge=0)
+    description: str | None = Field(default=None, max_length=5000)
+    price: int = Field(ge=0, le=9_223_372_036_854_775_807)
+    stock: int = Field(default=0, ge=0, le=2_147_483_647)
     discount_percent: int = Field(default=0, ge=0, le=100)
 
 
