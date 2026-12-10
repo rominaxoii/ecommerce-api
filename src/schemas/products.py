@@ -11,6 +11,7 @@ class ProductCreate(BaseModel):
     price: int = Field(ge=0, le=9_223_372_036_854_775_807)
     stock: int = Field(default=0, ge=0, le=2_147_483_647)
     discount_percent: int = Field(default=0, ge=0, le=100)
+    category_id: int | None = Field(default=None, ge=1)
 
 
 class ProductPublic(BaseModel):
@@ -20,6 +21,7 @@ class ProductPublic(BaseModel):
     price: int
     stock: int
     discount_percent: int
+    category_id: int | None
     created_at: datetime
     vendor: VendorSummary
 

@@ -1,4 +1,5 @@
 from psycopg import Connection
+from psycopg.errors import ForeignKeyViolation
 
 from src.utils.pagination import decode_cursor, encode_cursor
 from src.exceptions import AppError, ForbiddenError, NotFoundError
@@ -20,16 +21,21 @@ def create_product(
     if vendor["user_id"] != user["id"]:
         raise ForbiddenError("You do not own this vendor")
 
-    product_id = products_repository.create_product(
-        connection,
-        vendor_id=vendor_id,
-        name=data.name,
-        description=data.description,
-        price=data.price,
-        stock=data.stock,
-        discount_percent=data.discount_percent,
-    )
-    connection.commit()
+    try:
+        product_id = products_repository.create_product(
+            connection,
+            vendor_id=vendor_id,
+            name=data.name,
+            description=data.description,
+            price=data.price,
+            stock=data.stock,
+            discount_percent=data.discount_percent,
+            category_id=data.category_id,
+        )
+        connection.commit()
+    except ForeignKeyViolation as error:
+        connection.rollback()
+        raise NotFoundError("Category not found") from error
     return products_repository.get_product_by_id(connection, product_id)
 
 

@@ -3,7 +3,7 @@ from src.utils.pagination import Cursor
 
 _PRODUCT_SELECT = """
     SELECT p.id, p.name, p.description, p.price, p.stock,
-           p.discount_percent, p.created_at,
+           p.discount_percent, p.category_id, p.created_at,
            v.id AS vendor_id, v.name AS vendor_name
     FROM products p
     JOIN vendors v ON v.id = p.vendor_id
@@ -46,16 +46,17 @@ def create_product(
     price: int,
     stock: int,
     discount_percent: int,
+    category_id: int | None,
 ) -> int:
     with connection.cursor() as cursor:
         cursor.execute(
             """
             INSERT INTO products
-                (vendor_id, name, description, price, stock, discount_percent)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (vendor_id, name, description, price, stock, discount_percent, category_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
-            (vendor_id, name, description, price, stock, discount_percent),
+            (vendor_id, name, description, price, stock, discount_percent, category_id),
         )
         return cursor.fetchone()["id"]
 

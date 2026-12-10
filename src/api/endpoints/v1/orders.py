@@ -1,9 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, status
 
 from src.api.dependencies import CurrentUser, DbConnection, Pagination
-from src.schemas.orders import OrderPage
+from src.schemas.orders import OrderCreate, OrderPage, OrderPublic
 from src.services import orders as orders_service
 
 router = APIRouter(prefix="/orders", tags=["orders"])
@@ -23,3 +23,11 @@ def list_orders(
         cursor=pagination.cursor,
         search=search,
     )
+
+@router.post("", response_model=OrderPublic, status_code=status.HTTP_201_CREATED)
+def create_order(
+    data: OrderCreate,
+    connection: DbConnection,
+    user: CurrentUser,
+):
+    return orders_service.create_order(connection, user, data)
