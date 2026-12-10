@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 from slowapi.errors import RateLimitExceeded
 
-from src.api.endpoints.v1 import auth, orders, products, users, vendors
+from src.api.endpoints.v1 import auth, orders, products, stats, users, vendors
 from src.connections.postgresql import close_pool, open_pool
 from src.exceptions import AppError
 from src.limiter import limiter
@@ -50,5 +50,5 @@ def handle_rate_limit(request: Request, error: RateLimitExceeded) -> JSONRespons
         content={"detail": "Too many requests, try again later"},
         headers={"Retry-After": "60"},
     )
-for router in (auth.router, users.router, vendors.router, products.router, orders.router):
+for router in (auth.router, users.router, vendors.router, products.router, orders.router, stats.router):
     app.include_router(router, prefix="/v1")

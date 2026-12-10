@@ -26,3 +26,10 @@ def get_vendor_stats(connection: Connection, user: dict, vendor_id: int) -> dict
         "top_products": stats_repository.vendor_top_products(connection, vendor_id),
         "last_30_days": stats_repository.vendor_daily_sales(connection, vendor_id),
     }
+
+def get_platform_stats(connection: Connection) -> dict:
+    return {
+        **stats_repository.platform_summary(connection),
+        "sales_by_category": stats_repository.platform_sales_by_category(connection),
+        "top_vendors": stats_repository.platform_top_vendors(connection),
+    }
