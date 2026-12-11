@@ -4,6 +4,7 @@ from src.exceptions import AppError, ConflictError, NotFoundError
 from src.repositories import orders as orders_repository
 from src.schemas.orders import OrderCreate
 from src.utils.pagination import decode_cursor, encode_cursor
+from src import cache
 
 
 def list_orders(
@@ -71,11 +72,13 @@ def create_order(connection: Connection, user: dict, data: OrderCreate) -> dict:
             for product in products
         ]
         total_amount = sum(item["quantity"] * item["unit_price"] for item in items)
+    
+        vendor_id = vendor_ids.pop()
 
         order = orders_repository.create_order(
             connection,
             user_id=user["id"],
-            vendor_id=vendor_ids.pop(),
+            vendor_id=vendor_id,
             total_amount=total_amount,
         )
         orders_repository.add_order_items(connection, order["id"], items)
@@ -84,5 +87,7 @@ def create_order(connection: Connection, user: dict, data: OrderCreate) -> dict:
     except Exception:
         connection.rollback()
         raise
+    
+    cache.delete("stats:platform", f"stats:vendor:{vendor_id}")
 
     return {**order, "items": items}

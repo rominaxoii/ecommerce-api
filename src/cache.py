@@ -13,8 +13,19 @@ def get_json(key: str):
     return json.loads(cached) if cached is not None else None
 
 
-def set_json(key: str, value, ttl: int) -> None:
+def set_json(key: str, value, ttl: int | None) -> None:
+    data = json.dumps(value, default=str)
     try:
-        redis_client.setex(key, ttl, json.dumps(value, default=str))
-    except RedisError:
-        pass
+        if ttl is None:
+            redis_client.set(key, data)
+        else:
+            redis_client.setex(key, ttl, data)
+    except RedisError as error:
+        print("cache set failed:", error)
+
+
+def delete(*keys: str) -> None:
+    try:
+        redis_client.delete(*keys)
+    except RedisError as error:
+        print("cache delete failed:", error)

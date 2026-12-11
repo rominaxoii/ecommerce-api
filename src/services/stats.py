@@ -5,7 +5,7 @@ from src.exceptions import ForbiddenError
 from src.repositories import stats as stats_repository
 from src.services import vendors as vendors_service
 
-STATS_TTL = 60  # seconds
+STATS_TTL = None 
 PLATFORM_STATS_KEY = "stats:platform"
 
 
