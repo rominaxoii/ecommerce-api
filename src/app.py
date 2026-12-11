@@ -9,6 +9,7 @@ from slowapi.errors import RateLimitExceeded
 
 from src.api.endpoints.v1 import auth, orders, products, stats, users, vendors
 from src.connections.postgresql import close_pool, open_pool
+from src.connections.redis import close_redis
 from src.exceptions import AppError
 from src.limiter import limiter
 
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
     open_pool()
     yield
     close_pool()
+    close_redis()
 
 
 app = FastAPI(title="E-commerce API", lifespan=lifespan)
